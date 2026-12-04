@@ -5,11 +5,10 @@ import (
 	"slices"
 )
 
-func commandHelp() error {
+func commandHelp(cfg *config) error {
 	fmt.Println("Welcome to the Pokedex!")
-	commands := getCommands()
 	var keys []string
-	for key := range commands {
+	for key := range cfg.commands {
 		keys = append(keys, key)
 	}
 	slices.Sort(keys)
@@ -17,7 +16,7 @@ func commandHelp() error {
 	fmt.Println()
 
 	for _, key := range keys {
-		cmd := commands[key]
+		cmd := cfg.commands[key]
 		fmt.Printf("%s: %s\n", cmd.name, cmd.description)
 	}
 

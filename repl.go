@@ -14,10 +14,14 @@ func cleanInput(text string) []string {
 	return cleanedInput
 }
 
+type config struct {
+	commands map[string]cliCommand
+}
+
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -37,9 +41,8 @@ func getCommands() map[string]cliCommand {
 	return commands
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
-	commands := getCommands()
 
 	for {
 		fmt.Print("Pokedex > ")
@@ -50,14 +53,14 @@ func startRepl() {
 			continue
 		}
 		commandName := cleanText[0]
-		command, exists := commands[commandName]
+		command, exists := cfg.commands[commandName]
 
 		if !exists {
 			fmt.Println("Unknown command")
 			continue
 		}
 
-		if err := command.callback(); err != nil {
+		if err := command.callback(cfg); err != nil {
 			fmt.Println(err)
 		}
 	}
