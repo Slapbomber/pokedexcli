@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/Slapbomber/pokedexcli/internal/pokeapi"
 )
 
 func cleanInput(text string) []string {
@@ -15,7 +17,10 @@ func cleanInput(text string) []string {
 }
 
 type config struct {
-	commands map[string]cliCommand
+	commands    map[string]cliCommand
+	nextURL     *string
+	previousURL *string
+	client      pokeapi.Client
 }
 
 type cliCommand struct {
@@ -35,6 +40,16 @@ func getCommands() map[string]cliCommand {
 			name:        "help",
 			description: "Displays a help message",
 			callback:    commandHelp,
+		},
+		"map": {
+			name:        "map",
+			description: "Navigate forward in the world map",
+			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Return to previous location",
+			callback:    commandMapb,
 		},
 	}
 
