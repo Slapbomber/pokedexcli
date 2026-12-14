@@ -3,10 +3,12 @@ package pokecache
 import (
 	"bytes"
 	"testing"
+	"time"
 )
 
 func TestCache(t *testing.T) {
-	cachetest := NewCache()
+	basicTestInterval := 1 * time.Second
+	cachetest := NewCache(basicTestInterval)
 
 	cachetest.Add("a", []byte("one"))
 	cachetest.Add("b", []byte("two"))
@@ -30,5 +32,27 @@ func TestCache(t *testing.T) {
 	val3, ok := cachetest.Get("a")
 	if !ok || bytes.Equal(val3, []byte("three")) != true {
 		t.Errorf("expected 'three', got %v (ok=%v)", val3, ok)
+	}
+
+}
+
+func TestCacheFresh(t *testing.T) {
+	FreshEntryInterval := 2 * time.Second
+	cachetestFresh := NewCache(FreshEntryInterval)
+	cachetestFresh.Add("a", []byte("one"))
+	val, ok := cachetestFresh.Get("a")
+	if !ok || bytes.Equal(val, []byte("one")) != true {
+		t.Errorf("expected 'true', got %v (ok=%v)", val, ok)
+	}
+}
+
+func TestCacheOld(t *testing.T) {
+	OldEntryInterval := 50 * time.Millisecond
+	cachetestOld := NewCache(OldEntryInterval)
+	cachetestOld.Add("a", []byte("one"))
+	time.Sleep(OldEntryInterval * 5)
+	val, ok := cachetestOld.Get("a")
+	if ok != false || val != nil {
+		t.Errorf("expected 'false', got %v (ok=%v)", val, ok)
 	}
 }
